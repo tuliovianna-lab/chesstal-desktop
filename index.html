@@ -30,13 +30,21 @@
 
       <!-- Coluna do resultado: tabuleiro reconhecido, opções e FEN -->
       <section class="panel result">
-        <div class="board-area"><div id="board" class="board"></div></div>
+        <div class="board-area">
+          <div id="board-wrap" class="board-wrap">
+            <div id="palette-top" class="palette"></div>
+            <div id="board" class="board"></div>
+            <div id="palette-bottom" class="palette"></div>
+          </div>
+        </div>
 
         <div class="options">
           <fieldset>
             <legend>Vez de jogar</legend>
-            <label><input type="radio" name="turn" value="w" checked /> Brancas</label>
-            <label><input type="radio" name="turn" value="b" /> Pretas</label>
+            <button id="turn" type="button" class="turn-switch" role="switch" aria-checked="false" title="Clique para trocar quem joga">
+              <span class="knob"><img id="turn-king" src="/pieces/wK.svg" alt="" draggable="false" /></span>
+            </button>
+            <span id="turn-label" class="turn-label">Brancas</span>
           </fieldset>
           <fieldset class="castling">
             <legend>Roque</legend>
@@ -47,13 +55,26 @@
             <label><input type="checkbox" data-castle="k" /> O-O</label>
             <label><input type="checkbox" data-castle="q" /> O-O-O</label>
           </fieldset>
-          <button id="rotate" type="button" title="Use quando o diagrama está do ponto de vista das pretas">↻ Girar 180°</button>
+          <div class="toolbar">
+            <button id="edit" type="button" class="icon" aria-pressed="false" title="Editar a posição: corrigir peças, pôr ou tirar peças">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7L3 17.3Zm17.7-10.2a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.9-1.7Z"/></svg>
+            </button>
+            <button id="flip" type="button" class="icon" title="Girar o tabuleiro: muda de que lado você olha (tabuleiro e peças giram juntos; o FEN não muda)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 0 0 2.1 11h2A8 8 0 0 1 12 4Zm0 16a8 8 0 0 1-7.4-5H7v-2H1v6h2v-2.3A10 10 0 0 0 21.9 13h-2A8 8 0 0 1 12 20Z"/></svg>
+            </button>
+            <button id="side" type="button" class="icon" title="Trocar de lado: o diagrama foi desenhado do lado das pretas (muda o sentido em que os peões andam e o FEN; detectado sozinho)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 2.5 7.5 4 9l2-2v11h2V7l2 2 1.5-1.5L7 3Zm10 18 4.5-4.5L20 15l-2 2V6h-2v11l-2-2-1.5 1.5L17 21Z"/></svg>
+            </button>
+            <button id="clear" type="button" class="icon edit-only" title="Limpar o tabuleiro, para montar uma posição do zero">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm2.5 0v8H14v-8h-1.5Z"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="fen-row">
           <input id="fen" type="text" readonly placeholder="O FEN aparece aqui" />
           <button id="copy" type="button" disabled>Copiar</button>
-          <button id="lichess" type="button" class="secondary" disabled>Lichess ↗</button>
+          <button id="lichess" type="button" disabled>Lichess ↗</button>
         </div>
       </section>
     </main>

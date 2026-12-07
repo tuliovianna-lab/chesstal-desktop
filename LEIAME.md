@@ -17,9 +17,17 @@ embutido), usado aqui como biblioteca. O modelo em si está no Hugging Face:
 - Funciona com diagramas impressos, prints do chess.com/Lichess e posts de redes sociais (acha o tabuleiro dentro da
   imagem).
 - A grade 8×8 detectada aparece em vermelho sobre a imagem, para você conferir o que foi lido.
-- Vez de jogar e direitos de roque (sugeridos sozinhos pela posição do rei e das torres).
-- **Girar 180°** para diagramas desenhados do ponto de vista das pretas.
-- Copiar o FEN ou abrir a posição no tabuleiro de análise do Lichess.
+- **Editor de posição** (o lápis liga e desliga) para corrigir erros do reconhecimento: escolha uma peça nas paletas acima e abaixo do tabuleiro e
+  clique nas casas, ou arraste as peças (da paleta ou do próprio tabuleiro). Para apagar, arraste a peça para fora do
+  tabuleiro, clique nela com o botão direito ou use a borracha. A lixeira limpa o tabuleiro para montar uma posição do
+  zero.
+- Vez de jogar numa chavinha com o rei branco/preto, e direitos de roque (sugeridos pela posição do rei e das torres).
+- **Trocar de lado** (ícone ⇅): diagramas desenhados do lado das pretas são detectados sozinhos (pela posição dos reis e
+  peões de cada cor) e lidos corretamente; este botão corrige o palpite. Ele muda o sentido em que os peões andam, e o
+  FEN.
+- **Girar tabuleiro** (ícone ↻) vira o tabuleiro inteiro (casas, peças e coordenadas juntos), como o botão de virar do Lichess. Só
+  muda a visualização; o FEN continua o mesmo.
+- Copiar o FEN ou abrir a posição no tabuleiro de análise do Lichess, na mesma orientação.
 - O reconhecimento roda no próprio computador: ~70 ms para um tabuleiro recortado e ~300–600 ms quando é preciso achá-lo
   dentro de um print.
 
@@ -30,8 +38,9 @@ chesstal-desktop/
 ├── index.html            # A página da janela (layout)
 ├── src/                  # Frontend (a parte visual, em TypeScript, sem framework)
 │   ├── main.ts           # Entrada da imagem (soltar / colar / arquivo), chama o Rust, mostra o resultado
-│   ├── board.ts          # Desenha o tabuleiro reconhecido e a grade sobre a imagem
-│   ├── fen.ts            # Monta o FEN, sugere o roque, gira o tabuleiro, link do Lichess
+│   ├── board.ts          # Desenha o tabuleiro, as paletas do editor e a grade sobre a imagem
+│   ├── editor.ts         # Editor de posição: clicar para pôr, arrastar e soltar, borracha
+│   ├── fen.ts            # Monta o FEN, sugere o roque, detecta diagramas do lado das pretas, link do Lichess
 │   └── styles.css        # Aparência
 ├── public/pieces/        # Peças em SVG do conjunto "cburnett" (licença BSD, veja o LICENSE.md lá dentro)
 ├── src-tauri/            # Backend (a parte em Rust)
@@ -54,7 +63,7 @@ chesstal-desktop/
 2. O `scan.rs` decodifica a imagem, chama o `chesstal::slice_board` (acha o tabuleiro e recorta as 64 casas) e o
    `PieceRecognizer::classify_board` (a rede neural), fora da thread da janela (para a tela não travar).
 3. Devolve as 64 casas e as linhas da grade em frações da imagem, que a página desenha por cima da figura.
-4. O FEN é montado na página. Por isso, mudar a vez de jogar, o roque ou girar o tabuleiro não exige escanear de novo.
+4. O FEN é montado na página. Por isso, mudar a vez de jogar, o roque, o lado do diagrama ou girar o tabuleiro não exige escanear de novo.
 
 ## Requisitos
 

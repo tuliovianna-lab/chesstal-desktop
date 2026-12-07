@@ -51,12 +51,38 @@ export function possibleCastling(squares: Square[]): string {
   return out;
 }
 
-/** O tabuleiro visto do outro lado: inverte a ordem das 64 casas. */
-export function rotate180(squares: Square[]): Square[] {
-  return [...squares].reverse();
+/**
+ * Reinterpreta as casas de um diagrama desenhado do lado das pretas.
+ *
+ * A rede lê a imagem de cima para baixo, como se a8 estivesse no canto superior esquerdo.
+ * Se o diagrama está do lado das pretas, esse canto é na verdade h1: as peças continuam
+ * onde estão na figura, só os nomes das casas mudam. Na lista a8→h1, isso é inverter a ordem.
+ */
+export function fromBlackSide(imageOrder: Square[]): Square[] {
+  return [...imageOrder].reverse();
 }
 
-/** Link de análise do Lichess para a posição. */
-export function lichessUrl(fen: string): string {
-  return `https://lichess.org/analysis/standard/${fen.replace(/ /g, "_")}`;
+/**
+ * Palpite: o diagrama está desenhado do lado das pretas?
+ *
+ * Olha a altura média (na figura) dos reis e peões de cada cor. Do lado das brancas, as peças
+ * brancas ficam embaixo; se elas estão claramente em cima, o diagrama provavelmente está
+ * invertido. É só um palpite: o usuário pode corrigir na tela.
+ */
+export function guessBlackSide(imageOrder: Square[]): boolean {
+  const rows = { white: [] as number[], black: [] as number[] };
+  imageOrder.forEach((piece, i) => {
+    if (!piece || !"KkPp".includes(piece)) return;
+    (piece === piece.toUpperCase() ? rows.white : rows.black).push(Math.floor(i / 8));
+  });
+  if (!rows.white.length || !rows.black.length) return false;
+  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+  // Linha 0 = topo da figura. Brancas acima das pretas por mais de uma fileira → invertido.
+  return mean(rows.white) < mean(rows.black) - 1;
+}
+
+/** Link de análise do Lichess, com o tabuleiro na mesma orientação da tela. */
+export function lichessUrl(fen: string, blackAtBottom: boolean): string {
+  const color = blackAtBottom ? "black" : "white";
+  return `https://lichess.org/analysis/standard/${fen.replace(/ /g, "_")}?color=${color}`;
 }

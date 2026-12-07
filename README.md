@@ -16,9 +16,15 @@ used here as a library. The model itself is on Hugging Face:
 - Works on printed diagrams, chess.com/Lichess screenshots and social-media posts (the board is found inside the
   picture).
 - The detected 8×8 grid is drawn in red over the image, so you can see what was read.
-- Side to move and castling rights (suggested automatically from the king and rook squares).
-- **Rotate 180°** for diagrams shown from Black's side.
-- Copy the FEN or open the position on the Lichess analysis board.
+- **Position editor** (✏️ pencil button turns it on/off) to fix recognition mistakes: pick a piece in the palettes above/below the board and click squares,
+  or drag pieces (from the palette or from the board); drag a piece off the board, right-click it or use the eraser to
+  remove it. The trash button clears the board to set up a position from scratch.
+- Side to move as a switch with the white/black king, and castling rights (suggested from the king and rook squares).
+- **Change side** (⇅ icon): diagrams drawn from Black's side are detected automatically (from where the kings and pawns
+  of each color are) and read correctly; this button overrides it. It changes the direction the pawns move — and the FEN.
+- **Rotate board** (↻ icon) turns the whole board — squares, pieces and coordinates together — like Lichess's flip button. It only
+  changes the view; the FEN stays the same.
+- Copy the FEN or open the position on the Lichess analysis board, with the same orientation.
 - Recognition runs locally, in ~70 ms for a cropped board and ~300–600 ms when the board must be found in a screenshot.
 
 ## Project layout
@@ -28,8 +34,9 @@ chesstal-desktop/
 ├── index.html            # The window's page (layout)
 ├── src/                  # Frontend (TypeScript, no framework)
 │   ├── main.ts           # Image input (drop / paste / file), calls Rust, shows the result
-│   ├── board.ts          # Draws the recognized board and the grid overlay
-│   ├── fen.ts            # Builds the FEN, suggests castling, rotates the board, Lichess link
+│   ├── board.ts          # Draws the board, the editor palettes and the grid overlay
+│   ├── editor.ts         # Position editor: click-to-place, drag and drop, eraser
+│   ├── fen.ts            # Builds the FEN, suggests castling, detects Black-side diagrams, Lichess link
 │   └── styles.css        # Look and feel
 ├── public/pieces/        # "cburnett" SVG piece set (BSD license, see LICENSE.md there)
 ├── src-tauri/            # Backend (Rust)
@@ -52,7 +59,7 @@ chesstal-desktop/
 2. `scan.rs` decodes the image, calls `chesstal::slice_board` (finds the board and cuts the 64 squares) and
    `PieceRecognizer::classify_board` (the CNN), off the UI thread.
 3. It returns the 64 squares plus the grid lines as fractions of the image, which the page draws over the picture.
-4. The FEN is built on the page, so changing side to move, castling or rotating does not re-scan.
+4. The FEN is built on the page, so changing side to move, castling, diagram side or flipping does not re-scan.
 
 ## Requirements
 
