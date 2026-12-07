@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>ChessTal</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="app">
+      <!-- Coluna da imagem: área de soltar + prévia com a grade detectada -->
+      <section class="panel source">
+        <div id="drop" class="drop" tabindex="0">
+          <div id="drop-hint" class="drop-hint">
+            <p class="big">Solte aqui a imagem de um tabuleiro</p>
+            <p>ou cole com <kbd>Ctrl</kbd>+<kbd>V</kbd>, ou
+              <label class="link">escolha um arquivo<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden /></label>
+            </p>
+            <p class="small">Diagramas impressos, prints do chess.com/Lichess, posts de redes sociais</p>
+          </div>
+          <div id="preview" class="preview" hidden>
+            <img id="preview-img" alt="Imagem escaneada" />
+            <svg id="grid" class="grid-overlay" viewBox="0 0 1 1" preserveAspectRatio="none"></svg>
+          </div>
+        </div>
+        <p id="status" class="status">Nenhuma imagem ainda.</p>
+      </section>
+
+      <!-- Coluna do resultado: tabuleiro reconhecido, opções e FEN -->
+      <section class="panel result">
+        <div class="board-area"><div id="board" class="board"></div></div>
+
+        <div class="options">
+          <fieldset>
+            <legend>Vez de jogar</legend>
+            <label><input type="radio" name="turn" value="w" checked /> Brancas</label>
+            <label><input type="radio" name="turn" value="b" /> Pretas</label>
+          </fieldset>
+          <fieldset class="castling">
+            <legend>Roque</legend>
+            <span class="side">Brancas</span>
+            <label><input type="checkbox" data-castle="K" /> O-O</label>
+            <label><input type="checkbox" data-castle="Q" /> O-O-O</label>
+            <span class="side">Pretas</span>
+            <label><input type="checkbox" data-castle="k" /> O-O</label>
+            <label><input type="checkbox" data-castle="q" /> O-O-O</label>
+          </fieldset>
+          <button id="rotate" type="button" title="Use quando o diagrama está do ponto de vista das pretas">↻ Girar 180°</button>
+        </div>
+
+        <div class="fen-row">
+          <input id="fen" type="text" readonly placeholder="O FEN aparece aqui" />
+          <button id="copy" type="button" disabled>Copiar</button>
+          <button id="lichess" type="button" class="secondary" disabled>Lichess ↗</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
