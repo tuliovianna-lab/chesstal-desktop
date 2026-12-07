@@ -11,6 +11,40 @@ O motor de reconhecimento é o [chesstal-rs](https://github.com/tuliovianna-lab/
 embutido), usado aqui como biblioteca. O modelo em si está no Hugging Face:
 [tuliovianna/chess-diagram-to-fen](https://huggingface.co/tuliovianna/chess-diagram-to-fen).
 
+![O ChessTal Desktop lendo um diagrama de livro: a grade detectada em vermelho sobre a figura, o tabuleiro reconhecido e o FEN](docs/images/screenshot-result.png)
+
+## Download
+
+**[⬇ Baixe a versão mais recente](https://github.com/tuliovianna-lab/chesstal-desktop/releases/latest)**: Windows 10/11, 64 bits, gratuito e de código aberto.
+
+| Arquivo | O que é |
+|---|---|
+| `ChessTal_<versão>_x64-setup.exe` | **Instalador** (recomendado): atalho no menu Iniciar e desinstalador; não pede senha de administrador |
+| `ChessTal_<versão>_x64_portable.exe` | **Portátil**: um executável único, sem instalar |
+
+Tudo roda no seu computador: sem conta, sem enviar imagens para servidor e sem precisar de internet (só o botão
+opcional de abrir no Lichess usa a internet).
+
+> O SmartScreen do Windows pode dizer que o app é de um editor desconhecido, porque ele não tem assinatura digital.
+> Clique em **Mais informações → Executar assim mesmo**.
+
+Quer testar na hora? Salve este [diagrama de exemplo](docs/images/demo-diagram.png) e solte no app.
+
+## Como usar
+
+1. **Solte** uma imagem no painel da esquerda, **cole** um print com **Ctrl+V** ou clique em *choose a file*.
+2. Confira o resultado: a grade vermelha mostra onde o tabuleiro foi achado, e o painel da direita mostra a posição lida.
+3. Ajuste a **vez de jogar** (a chavinha com o rei) e o **roque**, se precisar.
+4. Clique em **Copy** para copiar o FEN, ou em **Lichess ↗** para analisar a posição lá.
+
+Se alguma peça foi lida errado, clique no **lápis** para entrar no modo de edição e corrigir:
+
+![Modo de edição: paletas de peças acima e abaixo do tabuleiro, a dama branca escolhida, borracha e lixeira](docs/images/screenshot-editor.png)
+
+- Escolha uma peça na paleta e clique nas casas para colocá-la, ou arraste as peças.
+- Para tirar uma peça, arraste-a para fora do tabuleiro, clique nela com o botão direito ou use a borracha.
+- A lixeira limpa o tabuleiro, então dá para montar qualquer posição do zero.
+
 ## Recursos
 
 - Arrastar e soltar, colar da área de transferência (Ctrl+V) ou escolher um arquivo (PNG, JPEG, WebP).
@@ -43,6 +77,7 @@ chesstal-desktop/
 │   ├── fen.ts            # Monta o FEN, sugere o roque, detecta diagramas do lado das pretas, link do Lichess
 │   └── styles.css        # Aparência
 ├── public/pieces/        # Peças em SVG do conjunto "cburnett" (licença BSD, veja o LICENSE.md lá dentro)
+├── docs/images/          # Capturas de tela e o diagrama de exemplo usados neste documento
 ├── src-tauri/            # Backend (a parte em Rust)
 │   ├── Cargo.toml        # Depende do chesstal-rs (fixado num commit)
 │   ├── tauri.conf.json   # Janela, política de segurança e instalador

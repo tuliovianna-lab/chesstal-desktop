@@ -10,6 +10,40 @@ The recognition engine is [chesstal-rs](https://github.com/tuliovianna-lab/chess
 used here as a library. The model itself is on Hugging Face:
 [tuliovianna/chess-diagram-to-fen](https://huggingface.co/tuliovianna/chess-diagram-to-fen).
 
+![ChessTal Desktop reading a book-style diagram: the detected grid in red over the picture, the recognized board and its FEN](docs/images/screenshot-result.png)
+
+## Download
+
+**[⬇ Download the latest release](https://github.com/tuliovianna-lab/chesstal-desktop/releases/latest)** — Windows 10/11, 64-bit, free and open source.
+
+| File | What it is |
+|---|---|
+| `ChessTal_<version>_x64-setup.exe` | **Installer** (recommended): Start-menu shortcut and uninstaller; no admin rights needed |
+| `ChessTal_<version>_x64_portable.exe` | **Portable**: one executable, nothing to install |
+
+Everything runs on your computer: no account, no upload, no internet needed (except the optional "open on Lichess"
+button).
+
+> Windows SmartScreen may say the app is from an unknown publisher, because it is not code-signed. Click
+> **More info → Run anyway**.
+
+Want to try it right away? Save this [sample diagram](docs/images/demo-diagram.png) and drop it into the app.
+
+## How to use
+
+1. **Drop** an image on the left panel, **paste** a screenshot with **Ctrl+V**, or click *choose a file*.
+2. Check the result: the red grid shows where the board was found, and the right panel shows the position that was read.
+3. Set the **side to move** (the king switch) and the **castling** rights if needed.
+4. Click **Copy** to get the FEN, or **Lichess ↗** to analyze the position there.
+
+If a piece was misread, click the **pencil** to enter edit mode and fix it:
+
+![Edit mode: piece palettes above and below the board, the white queen selected, eraser and trash buttons](docs/images/screenshot-editor.png)
+
+- Pick a piece in a palette and click squares to place it — or drag pieces around.
+- Remove a piece by dragging it off the board, right-clicking it or using the eraser.
+- The trash button clears the board, so you can also set up any position from scratch.
+
 ## Features
 
 - Drag and drop, paste from the clipboard (Ctrl+V) or choose a file (PNG, JPEG, WebP).
@@ -39,6 +73,7 @@ chesstal-desktop/
 │   ├── fen.ts            # Builds the FEN, suggests castling, detects Black-side diagrams, Lichess link
 │   └── styles.css        # Look and feel
 ├── public/pieces/        # "cburnett" SVG piece set (BSD license, see LICENSE.md there)
+├── docs/images/          # Screenshots and the sample diagram used in this README
 ├── src-tauri/            # Backend (Rust)
 │   ├── Cargo.toml        # Depends on chesstal-rs (pinned to a commit)
 │   ├── tauri.conf.json   # Window, security policy and installer settings
