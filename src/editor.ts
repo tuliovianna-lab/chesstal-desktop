@@ -1,35 +1,35 @@
-// Editor de posição: corrige na mão o que a rede leu errado.
+// Position editor: fixes by hand what the network misread.
 //
-// - Clique numa peça da paleta (ou na borracha) e depois nas casas: coloca (ou apaga) a peça.
-// - Arraste uma peça da paleta para uma casa, ou uma peça do tabuleiro para outra casa.
-// - Arraste uma peça para fora do tabuleiro, ou clique com o botão direito nela, para apagá-la.
+// - Click a palette piece (or the eraser), then click squares: places (or erases) that piece.
+// - Drag a piece from the palette to a square, or a board piece to another square.
+// - Drag a piece off the board, or right-click it, to remove it.
 
 import { pieceSrc } from "./board";
 import type { Square } from "./fen";
 
-/** Ferramenta escolhida na paleta: uma peça ("K", "p"...), a borracha ou nenhuma. */
+/** Tool picked in the palette: a piece ("K", "p"...), the eraser or none. */
 export type Tool = string | "eraser" | null;
 
-/** O que o editor precisa do resto da tela. */
+/** What the editor needs from the rest of the screen. */
 export interface EditorHost {
-  /** Troca o conteúdo de uma casa (índice 0..63, a8→h1). */
+  /** Sets the content of a square (index 0..63, a8→h1). */
   setSquare(index: number, piece: Square): void;
-  /** Lê o conteúdo de uma casa. */
+  /** Reads the content of a square. */
   getSquare(index: number): Square;
-  /** Avisa que a ferramenta mudou (para redesenhar a paleta). */
+  /** Called when the tool changes (to redraw the palette). */
   toolChanged(tool: Tool): void;
 }
 
-/** Distância (px) que o ponteiro precisa andar para um clique virar arraste. */
+/** Distance (px) the pointer must travel for a click to become a drag. */
 const DRAG_THRESHOLD = 4;
 
 export class PositionEditor {
   tool: Tool = null;
-  /** Só mexe no tabuleiro com o modo editar ligado (lápis). */
+  /** Only touches the board while edit mode (pencil) is on. */
   enabled = false;
   private drag: {
     piece: string;
-    from: number | null; // casa de origem (null = veio da paleta)
+    from: number | null; // source square (null = came from the palette)
     startX: number;
     startY: number;
     ghost: HTMLImageElement | null;
@@ -60,7 +60,7 @@ export class PositionEditor {
     this.host.toolChanged(this.tool);
   }
 
-  // ---------- Paleta ----------
+  // ---------- Palette ----------
 
   private onPaletteDown(e: PointerEvent): void {
     const item = (e.target as HTMLElement).closest<HTMLElement>("[data-tool]");
@@ -71,11 +71,11 @@ export class PositionEditor {
       this.setTool("eraser");
       return;
     }
-    // Pode ser um clique (escolhe a ferramenta) ou o começo de um arraste
+    // Either a click (picks the tool) or the start of a drag
     this.drag = { piece: tool, from: null, startX: e.clientX, startY: e.clientY, ghost: null };
   }
 
-  // ---------- Tabuleiro ----------
+  // ---------- Board ----------
 
   private onBoardDown(e: PointerEvent): void {
     if (!this.enabled || e.button !== 0) return;
@@ -97,13 +97,13 @@ export class PositionEditor {
     if (index !== null) this.host.setSquare(index, null);
   }
 
-  /** Clique simples numa casa: usa a ferramenta escolhida. */
+  /** Plain click on a square: applies the selected tool. */
   private applyTool(index: number): void {
     if (this.tool === "eraser") this.host.setSquare(index, null);
     else if (this.tool) this.host.setSquare(index, this.tool);
   }
 
-  // ---------- Arraste ----------
+  // ---------- Drag ----------
 
   private onMove(e: PointerEvent): void {
     const d = this.drag;
@@ -122,26 +122,26 @@ export class PositionEditor {
     this.drag = null;
 
     if (!d.ghost) {
-      // Foi só um clique
-      if (d.from === null) this.setTool(d.piece); // na paleta: escolhe a peça
-      else this.applyTool(d.from); // numa peça do tabuleiro: usa a ferramenta (trocar/apagar)
+      // It was just a click
+      if (d.from === null) this.setTool(d.piece); // in the palette: picks the piece
+      else this.applyTool(d.from); // on a board piece: applies the tool (replace/erase)
       return;
     }
     d.ghost.remove();
     const target = squareAt(e.clientX, e.clientY);
     if (target === d.from) return;
-    if (d.from !== null) this.host.setSquare(d.from, null); // saiu da casa de origem
-    if (target !== null) this.host.setSquare(target, d.piece); // fora do tabuleiro = apagada
+    if (d.from !== null) this.host.setSquare(d.from, null); // leaves the source square
+    if (target !== null) this.host.setSquare(target, d.piece); // off the board = removed
   }
 }
 
-/** Índice (0..63, a8→h1) da casa sob o ponto da tela, ou null se fora do tabuleiro. */
+/** Index (0..63, a8→h1) of the square under the screen point, or null if off the board. */
 function squareAt(x: number, y: number): number | null {
   const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>(".sq");
   return cell?.dataset.square ? Number(cell.dataset.square) : null;
 }
 
-/** Imagem da peça que acompanha o ponteiro durante o arraste. */
+/** Piece image that follows the pointer while dragging. */
 function makeGhost(piece: string): HTMLImageElement {
   const img = document.createElement("img");
   img.src = pieceSrc(piece);

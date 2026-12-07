@@ -1,4 +1,4 @@
-//! Backend do app: recebe a imagem da tela, roda o chesstal e devolve as 64 casas.
+//! App backend: receives the image from the page, runs chesstal and returns the 64 squares.
 
 mod scan;
 
@@ -7,7 +7,7 @@ use std::sync::Arc;
 use chesstal::PieceRecognizer;
 use tauri::Manager;
 
-/// Estado compartilhado: o reconhecedor é carregado uma vez e reaproveitado.
+/// Shared state: the recognizer is loaded once and reused.
 pub struct AppState {
     recognizer: Arc<PieceRecognizer>,
 }
@@ -23,5 +23,5 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![scan::scan_bytes])
         .run(tauri::generate_context!())
-        .expect("erro ao iniciar o aplicativo");
+        .expect("error while starting the application");
 }

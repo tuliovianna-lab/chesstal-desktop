@@ -1,4 +1,4 @@
-//! Comandos chamados pela tela (via `invoke`) para escanear uma imagem.
+//! Commands called by the page (through `invoke`) to scan an image.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -9,41 +9,41 @@ use tauri::ipc::{InvokeBody, Request};
 
 use crate::AppState;
 
-/// O que a tela recebe depois de um escaneamento.
+/// What the page gets back after a scan.
 #[derive(Serialize)]
 pub struct ScanResult {
-    /// As 64 casas de a8 a h1, como letra FEN (`"K"`, `"p"`...) ou `null` se vazia.
+    /// The 64 squares from a8 to h1, as FEN letters (`"K"`, `"p"`...) or `null` if empty.
     squares: Vec<Option<String>>,
-    /// As 9 linhas verticais da grade, como fração da largura (0..1).
+    /// The 9 vertical grid lines, as fractions of the width (0..1).
     xs: Vec<f64>,
-    /// As 9 linhas horizontais da grade, como fração da altura (0..1).
+    /// The 9 horizontal grid lines, as fractions of the height (0..1).
     ys: Vec<f64>,
-    /// `"gradient"` (tabuleiro recortado) ou `"scene"` (achado dentro de um print).
+    /// `"gradient"` (cropped board) or `"scene"` (found inside a screenshot).
     level: &'static str,
-    /// Score de alternância claro/escuro da grade (quanto maior, mais confiável).
+    /// Light/dark alternation score of the grid (higher = more reliable).
     score: f64,
-    /// Tempo total, em milissegundos.
+    /// Total time, in milliseconds.
     ms: u128,
 }
 
-/// Escaneia a imagem enviada em bytes (arquivo escolhido, colado ou arrastado).
+/// Scans the image sent as bytes (chosen, pasted or dropped file).
 ///
-/// A tela manda os bytes crus (`Uint8Array`), sem converter para JSON, o que é bem mais rápido.
+/// The page sends raw bytes (`Uint8Array`), with no JSON conversion, which is much faster.
 #[tauri::command]
 pub async fn scan_bytes(request: Request<'_>, state: tauri::State<'_, AppState>) -> Result<ScanResult, String> {
     let InvokeBody::Raw(bytes) = request.body() else {
-        return Err("esperava os bytes da imagem".into());
+        return Err("expected the image bytes".into());
     };
     let bytes = bytes.clone();
     let recognizer = state.recognizer.clone();
     run_blocking(move || {
-        let img = image::load_from_memory(&bytes).map_err(|e| format!("imagem inválida: {e}"))?;
+        let img = image::load_from_memory(&bytes).map_err(|e| format!("invalid image: {e}"))?;
         scan(&img, &recognizer)
     })
     .await
 }
 
-/// Roda o trabalho pesado fora da thread da janela, para a tela não travar.
+/// Runs the heavy work off the window thread, so the UI does not freeze.
 async fn run_blocking<F>(job: F) -> Result<ScanResult, String>
 where
     F: FnOnce() -> Result<ScanResult, String> + Send + 'static,
@@ -51,14 +51,14 @@ where
     tauri::async_runtime::spawn_blocking(job).await.map_err(|e| e.to_string())?
 }
 
-/// Fatia o tabuleiro, classifica as 64 casas e normaliza a grade para a tela.
+/// Slices the board, classifies the 64 squares and normalizes the grid for the page.
 fn scan(img: &image::DynamicImage, recognizer: &Arc<PieceRecognizer>) -> Result<ScanResult, String> {
     let start = Instant::now();
     let board = slice_board(&Image::from_dynamic(img));
     let squares = recognizer.classify_board(&board.squares).map_err(|e| e.to_string())?;
 
-    // A grade vem em pixels da imagem de trabalho (que pode ter sido ampliada);
-    // em frações, a tela consegue desenhá-la sobre a imagem original em qualquer tamanho.
+    // The grid comes in pixels of the working image (which may have been upscaled);
+    // as fractions, the page can draw it over the original image at any size.
     let (w, h) = (board.image.width as f64, board.image.height as f64);
     let (rows, cols) = board.grid;
     Ok(ScanResult {

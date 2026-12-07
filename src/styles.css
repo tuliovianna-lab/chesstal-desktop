@@ -34,7 +34,7 @@ body { margin: 0; }
   min-height: 0;
 }
 
-/* ---------- Área de soltar / prévia ---------- */
+/* ---------- Drop area / preview ---------- */
 
 .drop {
   flex: 1;
@@ -88,9 +88,9 @@ kbd {
 .status { margin: 0; color: var(--muted); font-size: 0.9rem; }
 .status.error { color: var(--error); }
 
-/* ---------- Tabuleiro ---------- */
+/* ---------- Board ---------- */
 
-/* O tabuleiro (8 casas) + as duas paletas (1 casa cada) ocupam o maior espaço que cabe na coluna */
+/* The board (8 squares) + the two palettes take the largest space that fits in the column */
 .board-area {
   flex: 1;
   min-height: 0;
@@ -118,7 +118,7 @@ kbd {
 .board.placing { cursor: crosshair; }
 .board-wrap.editing .board .piece { cursor: grab; }
 
-/* ---------- Paletas do editor ---------- */
+/* ---------- Editor palettes ---------- */
 
 .palette {
   display: flex;
@@ -164,7 +164,7 @@ kbd {
 .sq.light .coord { color: var(--dark); }
 .sq.dark .coord { color: var(--light); }
 
-/* ---------- Opções e FEN ---------- */
+/* ---------- Options and FEN ---------- */
 
 .options { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
 .options .castling { order: 3; flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
@@ -176,7 +176,7 @@ fieldset {
 legend { color: var(--muted); font-size: 0.8rem; padding: 0 4px; }
 label { cursor: pointer; white-space: nowrap; }
 
-/* Botões ficam neutros; o verde aparece só ao passar o mouse */
+/* Buttons stay neutral; green shows only on hover */
 button {
   background: #3a3e45;
   color: var(--text);
@@ -191,7 +191,7 @@ button {
 button:hover:not(:disabled) { background: var(--accent); color: #111; }
 button:disabled { opacity: 0.4; cursor: default; }
 
-/* ---------- Botões de ícone ---------- */
+/* ---------- Icon buttons ---------- */
 
 .toolbar { display: flex; gap: 6px; }
 button.icon {
@@ -202,16 +202,16 @@ button.icon {
   color: var(--text);
 }
 button.icon svg { width: 100%; height: 100%; fill: currentColor; }
-/* Lápis ligado: só um contorno verde (o botão em si continua neutro) */
+/* Pencil on: just a green outline (the button itself stays neutral) */
 button.icon[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 
-/* Modo editar: paletas e lixeira só aparecem com o lápis ligado */
+/* Edit mode: palettes and trash only show while the pencil is on */
 .board-wrap:not(.editing) .palette { display: none; }
 .board-wrap.editing { --cell: min(100cqw / 8, 100cqh / 9.9); }
 .app:not(.editing) .edit-only { display: none; }
 .board-wrap.editing .board { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ---------- Chavinha da vez de jogar ---------- */
+/* ---------- Side-to-move switch ---------- */
 
 .turn-switch {
   position: relative;

@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "ChessTal — diagrama → FEN",
+        "title": "ChessTal — chess diagram → FEN",
         "width": 1100,
         "height": 720,
         "minWidth": 820,

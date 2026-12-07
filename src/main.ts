@@ -1,4 +1,4 @@
-// Tela principal: recebe a imagem (soltar, colar ou escolher), chama o Rust e mostra o resultado.
+// Main screen: takes the image (drop, paste or file), calls Rust and shows the result.
 
 import { invoke } from "@tauri-apps/api/core";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -6,7 +6,7 @@ import { renderBoard, renderGrid, renderPalette } from "./board";
 import { PositionEditor } from "./editor";
 import { fromBlackSide, fullFen, guessBlackSide, lichessUrl, possibleCastling, type Square } from "./fen";
 
-/** Resposta do comando `scan_bytes` (ver src-tauri/src/scan.rs). */
+/** Response of the `scan_bytes` command (see src-tauri/src/scan.rs). */
 interface ScanResult {
   squares: Square[];
   xs: number[];
@@ -44,26 +44,26 @@ const ui = {
 
 const castleBoxes = [...document.querySelectorAll<HTMLInputElement>("input[data-castle]")];
 
-/** As casas na ordem em que aparecem na imagem (canto superior esquerdo primeiro), como a rede leu. */
+/** The squares in the order they appear in the image (top-left first), as the network read them. */
 let imageOrder: Square[] = Array(64).fill(null);
-/** A posição de verdade, a8→h1 (depende de que lado o diagrama foi desenhado). */
+/** The actual position, a8→h1 (depends on which side the diagram was drawn from). */
 let squares: Square[] = imageOrder;
-/** Só visualização: tabuleiro desenhado com as pretas embaixo. */
+/** View only: board drawn with Black at the bottom. */
 let blackAtBottom = false;
-/** De que lado o diagrama foi desenhado (muda os nomes das casas). */
+/** Which side the diagram was drawn from (renames the squares). */
 let blackSide = false;
-/** Quem joga. */
+/** Who moves. */
 let turn: "w" | "b" = "w";
 let busy = false;
 
-/** O editor de posição mexe direto em `squares` e mantém `imageOrder` em dia. */
+/** The position editor changes `squares` directly and keeps `imageOrder` in sync. */
 const editor = new PositionEditor(
   {
     getSquare: (i) => squares[i],
     setSquare: (i, piece) => {
       squares = [...squares];
       squares[i] = piece;
-      imageOrder = blackSide ? fromBlackSide(squares) : squares; // inverter é a própria volta
+      imageOrder = blackSide ? fromBlackSide(squares) : squares; // reversing is its own inverse
       dropImpossibleCastling();
       refresh();
     },
@@ -73,23 +73,23 @@ const editor = new PositionEditor(
   [ui.paletteTop, ui.paletteBottom],
 );
 
-// ---------- Entrada da imagem ----------
+// ---------- Image input ----------
 
 async function handleFile(file: Blob): Promise<void> {
   if (busy) return;
   if (!file.type.startsWith("image/")) {
-    setStatus("Isso não parece uma imagem (PNG, JPEG ou WebP).", true);
+    setStatus("This does not look like an image (PNG, JPEG or WebP).", true);
     return;
   }
   busy = true;
   showPreview(file);
-  setStatus("Reconhecendo…");
+  setStatus("Recognizing…");
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const result = await invoke<ScanResult>("scan_bytes", bytes);
     applyResult(result);
   } catch (e) {
-    setStatus(`Falhou: ${e}`, true);
+    setStatus(`Failed: ${e}`, true);
   } finally {
     busy = false;
   }
@@ -108,14 +108,14 @@ function applyResult(r: ScanResult): void {
   renderGrid(ui.grid, r.xs, r.ys);
   const guessed = guessBlackSide(imageOrder);
   setDiagramSide(guessed);
-  const where = r.level === "scene" ? "achado dentro da imagem" : "tabuleiro recortado";
-  const side = guessed ? " · diagrama visto pelas pretas (detectado)" : "";
-  setStatus(`Pronto em ${r.ms} ms · ${where} · confiança da grade ${r.score.toFixed(2)}${side}`);
+  const where = r.level === "scene" ? "found inside the image" : "cropped board";
+  const side = guessed ? " · diagram drawn from Black's side (detected)" : "";
+  setStatus(`Done in ${r.ms} ms · ${where} · grid confidence ${r.score.toFixed(2)}${side}`);
 }
 
 /**
- * Define de que lado o diagrama foi desenhado. As peças continuam onde estão na figura;
- * só os nomes das casas mudam. O tabuleiro da tela acompanha, para ficar igual à imagem.
+ * Sets which side the diagram was drawn from. The pieces stay where they are in the picture;
+ * only the square names change. The on-screen board follows, so it looks like the image.
  */
 function setDiagramSide(side: boolean): void {
   blackSide = side;
@@ -126,7 +126,7 @@ function setDiagramSide(side: boolean): void {
   refresh();
 }
 
-/** Desmarca roques que a posição editada não permite mais (nunca marca sozinho). */
+/** Unchecks castling rights the edited position no longer allows (never checks one by itself). */
 function dropImpossibleCastling(): void {
   const possible = possibleCastling(squares);
   castleBoxes.forEach((b) => {
@@ -138,11 +138,11 @@ function setTurn(t: "w" | "b"): void {
   turn = t;
   ui.turn.setAttribute("aria-checked", String(t === "b"));
   ui.turnKing.src = `/pieces/${t}K.svg`;
-  ui.turnLabel.textContent = t === "w" ? "Brancas" : "Pretas";
+  ui.turnLabel.textContent = t === "w" ? "White" : "Black";
   refresh();
 }
 
-// ---------- Saída: tabuleiro e FEN ----------
+// ---------- Output: board and FEN ----------
 
 function currentFen(): string {
   const castling = castleBoxes.filter((b) => b.checked).map((b) => b.dataset.castle).join("");
@@ -151,7 +151,7 @@ function currentFen(): string {
 
 function refresh(): void {
   renderBoard(ui.board, squares, blackAtBottom);
-  // A paleta de cada cor fica do lado das peças dessa cor
+  // Each color's palette sits next to that color's pieces
   renderPalette(ui.paletteTop, blackAtBottom ? "w" : "b", editor.tool);
   renderPalette(ui.paletteBottom, blackAtBottom ? "b" : "w", editor.tool);
   ui.board.classList.toggle("placing", editor.tool !== null);
@@ -165,11 +165,11 @@ function setStatus(text: string, error = false): void {
   ui.status.classList.toggle("error", error);
 }
 
-// ---------- Eventos ----------
+// ---------- Events ----------
 
 function wireEvents(): void {
-  // Arrastar e soltar (o drag-drop nativo do Tauri está desligado no tauri.conf.json,
-  // para a página receber o arquivo como um navegador comum)
+  // Drag and drop (Tauri's native drag-drop is turned off in tauri.conf.json,
+  // so the page receives the file like a regular browser)
   ui.drop.addEventListener("dragover", (e) => {
     e.preventDefault();
     ui.drop.classList.add("over");
@@ -182,21 +182,21 @@ function wireEvents(): void {
     if (file) handleFile(file);
   });
 
-  // Colar um print da área de transferência
+  // Paste a screenshot from the clipboard
   document.addEventListener("paste", (e) => {
     const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
     const file = item?.getAsFile();
     if (file) handleFile(file);
   });
 
-  // Escolher arquivo
+  // Choose a file
   ui.file.addEventListener("change", () => {
     const file = ui.file.files?.[0];
     if (file) handleFile(file);
     ui.file.value = "";
   });
 
-  // Opções que só mudam o FEN (não precisam escanear de novo)
+  // Options that only change the FEN (no re-scan needed)
   ui.turn.addEventListener("click", () => setTurn(turn === "w" ? "b" : "w"));
   ui.clear.addEventListener("click", () => {
     squares = Array(64).fill(null);
@@ -207,9 +207,9 @@ function wireEvents(): void {
   document.querySelectorAll("input[data-castle]").forEach((el) =>
     el.addEventListener("change", refresh),
   );
-  // Lado do diagrama: muda os nomes das casas (e o FEN)
+  // Diagram side: renames the squares (and changes the FEN)
   ui.side.addEventListener("click", () => setDiagramSide(!blackSide));
-  // Lápis: liga/desliga o modo editar
+  // Pencil: turns edit mode on/off
   ui.edit.addEventListener("click", () => {
     const on = !editor.enabled;
     editor.setEnabled(on);
@@ -217,7 +217,7 @@ function wireEvents(): void {
     ui.boardWrap.classList.toggle("editing", on);
     document.querySelector(".app")!.classList.toggle("editing", on);
   });
-  // Girar: só a visualização, tabuleiro e peças juntos; o FEN não muda
+  // Rotate: view only, board and pieces together; the FEN does not change
   ui.flip.addEventListener("click", () => {
     blackAtBottom = !blackAtBottom;
     refresh();
@@ -225,8 +225,8 @@ function wireEvents(): void {
 
   ui.copy.addEventListener("click", async () => {
     await navigator.clipboard.writeText(ui.fen.value);
-    ui.copy.textContent = "Copiado!";
-    setTimeout(() => (ui.copy.textContent = "Copiar"), 1200);
+    ui.copy.textContent = "Copied!";
+    setTimeout(() => (ui.copy.textContent = "Copy"), 1200);
   });
   ui.lichess.addEventListener("click", () => openUrl(lichessUrl(ui.fen.value, blackAtBottom)));
 }

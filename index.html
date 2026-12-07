@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,25 +10,25 @@
 
   <body>
     <main class="app">
-      <!-- Coluna da imagem: área de soltar + prévia com a grade detectada -->
+      <!-- Image column: drop area + preview with the detected grid -->
       <section class="panel source">
         <div id="drop" class="drop" tabindex="0">
           <div id="drop-hint" class="drop-hint">
-            <p class="big">Solte aqui a imagem de um tabuleiro</p>
-            <p>ou cole com <kbd>Ctrl</kbd>+<kbd>V</kbd>, ou
-              <label class="link">escolha um arquivo<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden /></label>
+            <p class="big">Drop a chess board image here</p>
+            <p>or paste it with <kbd>Ctrl</kbd>+<kbd>V</kbd>, or
+              <label class="link">choose a file<input id="file" type="file" accept="image/png,image/jpeg,image/webp" hidden /></label>
             </p>
-            <p class="small">Diagramas impressos, prints do chess.com/Lichess, posts de redes sociais</p>
+            <p class="small">Printed diagrams, chess.com/Lichess screenshots, social-media posts</p>
           </div>
           <div id="preview" class="preview" hidden>
-            <img id="preview-img" alt="Imagem escaneada" />
+            <img id="preview-img" alt="Scanned image" />
             <svg id="grid" class="grid-overlay" viewBox="0 0 1 1" preserveAspectRatio="none"></svg>
           </div>
         </div>
-        <p id="status" class="status">Nenhuma imagem ainda.</p>
+        <p id="status" class="status">No image yet.</p>
       </section>
 
-      <!-- Coluna do resultado: tabuleiro reconhecido, opções e FEN -->
+      <!-- Result column: recognized board, options and FEN -->
       <section class="panel result">
         <div class="board-area">
           <div id="board-wrap" class="board-wrap">
@@ -40,40 +40,40 @@
 
         <div class="options">
           <fieldset>
-            <legend>Vez de jogar</legend>
-            <button id="turn" type="button" class="turn-switch" role="switch" aria-checked="false" title="Clique para trocar quem joga">
+            <legend>Side to move</legend>
+            <button id="turn" type="button" class="turn-switch" role="switch" aria-checked="false" title="Click to change who moves">
               <span class="knob"><img id="turn-king" src="/pieces/wK.svg" alt="" draggable="false" /></span>
             </button>
-            <span id="turn-label" class="turn-label">Brancas</span>
+            <span id="turn-label" class="turn-label">White</span>
           </fieldset>
           <fieldset class="castling">
-            <legend>Roque</legend>
-            <span class="side">Brancas</span>
+            <legend>Castling</legend>
+            <span class="side">White</span>
             <label><input type="checkbox" data-castle="K" /> O-O</label>
             <label><input type="checkbox" data-castle="Q" /> O-O-O</label>
-            <span class="side">Pretas</span>
+            <span class="side">Black</span>
             <label><input type="checkbox" data-castle="k" /> O-O</label>
             <label><input type="checkbox" data-castle="q" /> O-O-O</label>
           </fieldset>
           <div class="toolbar">
-            <button id="edit" type="button" class="icon" aria-pressed="false" title="Editar a posição: corrigir peças, pôr ou tirar peças">
+            <button id="edit" type="button" class="icon" aria-pressed="false" title="Edit position: fix, add or remove pieces">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7L3 17.3Zm17.7-10.2a1 1 0 0 0 0-1.4l-2.4-2.4a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.9-1.7Z"/></svg>
             </button>
-            <button id="flip" type="button" class="icon" title="Girar o tabuleiro: muda de que lado você olha (tabuleiro e peças giram juntos; o FEN não muda)">
+            <button id="flip" type="button" class="icon" title="Rotate board: change the side you look from (board and pieces turn together; the FEN does not change)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 1 7.4 5H17v2h6V5h-2v2.3A10 10 0 0 0 2.1 11h2A8 8 0 0 1 12 4Zm0 16a8 8 0 0 1-7.4-5H7v-2H1v6h2v-2.3A10 10 0 0 0 21.9 13h-2A8 8 0 0 1 12 20Z"/></svg>
             </button>
-            <button id="side" type="button" class="icon" title="Trocar de lado: o diagrama foi desenhado do lado das pretas (muda o sentido em que os peões andam e o FEN; detectado sozinho)">
+            <button id="side" type="button" class="icon" title="Change side: the diagram is drawn from Black's side (changes the direction the pawns move, and the FEN; detected automatically)">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3 2.5 7.5 4 9l2-2v11h2V7l2 2 1.5-1.5L7 3Zm10 18 4.5-4.5L20 15l-2 2V6h-2v11l-2-2-1.5 1.5L17 21Z"/></svg>
             </button>
-            <button id="clear" type="button" class="icon edit-only" title="Limpar o tabuleiro, para montar uma posição do zero">
+            <button id="clear" type="button" class="icon edit-only" title="Clear the board, to set up a position from scratch">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-3 6h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm2.5 0v8H14v-8h-1.5Z"/></svg>
             </button>
           </div>
         </div>
 
         <div class="fen-row">
-          <input id="fen" type="text" readonly placeholder="O FEN aparece aqui" />
-          <button id="copy" type="button" disabled>Copiar</button>
+          <input id="fen" type="text" readonly placeholder="The FEN shows up here" />
+          <button id="copy" type="button" disabled>Copy</button>
           <button id="lichess" type="button" disabled>Lichess ↗</button>
         </div>
       </section>

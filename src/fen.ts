@@ -1,16 +1,16 @@
-// Montagem do FEN (a notação textual da posição) a partir das 64 casas.
+// Builds the FEN (the text notation of a position) from the 64 squares.
 
-/** Uma casa: letra FEN da peça ("K", "p"...) ou null se vazia. Ordem: a8 → h1. */
+/** A square: FEN letter of the piece ("K", "p"...) or null if empty. Order: a8 → h1. */
 export type Square = string | null;
 
-/** Os campos do FEN que não dá para ver na imagem. */
+/** The FEN fields that cannot be seen in the image. */
 export interface FenOptions {
   turn: "w" | "b";
-  /** Subconjunto de "KQkq", na ordem; vazio = sem roque. */
+  /** Subset of "KQkq", in order; empty = no castling. */
   castling: string;
 }
 
-/** Só a parte da posição: oito fileiras separadas por "/", vazias contadas em número. */
+/** Just the placement field: eight ranks separated by "/", empty squares counted as digits. */
 export function placement(squares: Square[]): string {
   const rows: string[] = [];
   for (let r = 0; r < 8; r++) {
@@ -32,14 +32,14 @@ export function placement(squares: Square[]): string {
   return rows.join("/");
 }
 
-/** O FEN completo. En passant e contadores de lances ficam no padrão ("-", 0, 1). */
+/** The full FEN. En passant and move counters use the defaults ("-", 0, 1). */
 export function fullFen(squares: Square[], opts: FenOptions): string {
   return `${placement(squares)} ${opts.turn} ${opts.castling || "-"} - 0 1`;
 }
 
 /**
- * Roques que a posição ainda permite: rei e torre nas casas iniciais.
- * Serve de sugestão; o usuário pode desmarcar (a imagem não mostra se eles já se moveram).
+ * Castling rights the position still allows: king and rook on their initial squares.
+ * Just a suggestion; the user can uncheck them (the image does not show whether they moved).
  */
 export function possibleCastling(squares: Square[]): string {
   const at = (sq: string) => squares[(8 - Number(sq[1])) * 8 + (sq.charCodeAt(0) - 97)];
@@ -52,22 +52,22 @@ export function possibleCastling(squares: Square[]): string {
 }
 
 /**
- * Reinterpreta as casas de um diagrama desenhado do lado das pretas.
+ * Re-reads the squares of a diagram drawn from Black's side.
  *
- * A rede lê a imagem de cima para baixo, como se a8 estivesse no canto superior esquerdo.
- * Se o diagrama está do lado das pretas, esse canto é na verdade h1: as peças continuam
- * onde estão na figura, só os nomes das casas mudam. Na lista a8→h1, isso é inverter a ordem.
+ * The network reads the image top to bottom, as if a8 were at the top-left corner.
+ * If the diagram is drawn from Black's side, that corner is actually h1: the pieces stay where
+ * they are in the picture, only the square names change. In the a8→h1 list, that is a reversal.
  */
 export function fromBlackSide(imageOrder: Square[]): Square[] {
   return [...imageOrder].reverse();
 }
 
 /**
- * Palpite: o diagrama está desenhado do lado das pretas?
+ * Guess: is the diagram drawn from Black's side?
  *
- * Olha a altura média (na figura) dos reis e peões de cada cor. Do lado das brancas, as peças
- * brancas ficam embaixo; se elas estão claramente em cima, o diagrama provavelmente está
- * invertido. É só um palpite: o usuário pode corrigir na tela.
+ * Looks at the average height (in the picture) of each color's king and pawns. From White's side,
+ * White's pieces are at the bottom; if they are clearly at the top, the diagram is probably
+ * flipped. Just a guess: the user can correct it on screen.
  */
 export function guessBlackSide(imageOrder: Square[]): boolean {
   const rows = { white: [] as number[], black: [] as number[] };
@@ -77,11 +77,11 @@ export function guessBlackSide(imageOrder: Square[]): boolean {
   });
   if (!rows.white.length || !rows.black.length) return false;
   const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
-  // Linha 0 = topo da figura. Brancas acima das pretas por mais de uma fileira → invertido.
+  // Row 0 = top of the picture. White above Black by more than one rank → flipped.
   return mean(rows.white) < mean(rows.black) - 1;
 }
 
-/** Link de análise do Lichess, com o tabuleiro na mesma orientação da tela. */
+/** Lichess analysis link, with the board in the same orientation as the screen. */
 export function lichessUrl(fen: string, blackAtBottom: boolean): string {
   const color = blackAtBottom ? "black" : "white";
   return `https://lichess.org/analysis/standard/${fen.replace(/ /g, "_")}?color=${color}`;
